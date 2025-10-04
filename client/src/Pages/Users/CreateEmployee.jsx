@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useRef, useState } from "react";
+import { produce } from "immer";
+
 import { useDispatch, useSelector } from "react-redux";
 import { createEmployee } from "../../redux/action/user";
 import { useNavigate } from "react-router-dom";
@@ -23,7 +25,9 @@ const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="down" ref={ref} {...props} />;
 });
 
-const CreateUser = ({ open, setOpen, scroll }) => {
+const FIELD_IS_REQUIRED_TEXT = "This field is required";
+
+const CreateEmployee = ({ open, setOpen, scroll }) => {
   //////////////////////////////////////// VARIABLES /////////////////////////////////////
   const { isFetching } = useSelector((state) => state.user);
   const dispatch = useDispatch();
@@ -34,30 +38,82 @@ const CreateUser = ({ open, setOpen, scroll }) => {
     password: "",
     phone: "",
     email: "",
-  }
+  };
 
   //////////////////////////////////////// STATES /////////////////////////////////////
   const [employeeData, setEmployeeData] = useState(initialEmployeeState);
+
+  const [formErrorState, setFormErrorState] = useState({
+    errors: {
+      firstName: null,
+      lastName: null,
+      username: null,
+      password: null,
+      phone: null,
+    },
+  });
+
+  const formStatusRef = useRef({
+    isSubmitted: false,
+    isInvalid: false,
+  });
 
   //////////////////////////////////////// USE EFFECTS /////////////////////////////////////
 
   //////////////////////////////////////// FUNCTIONS /////////////////////////////////////
   const handleSubmit = (e) => {
+    formStatusRef.current.isInvalid = false;
+    formStatusRef.current.isSubmitted = true;
+
     e.preventDefault();
-    const { firstName, lastName, username, password, phone, email } = employeeData
-    if (!firstName || !lastName || !username || !password || !phone  )
-      return alert("Make sure to provide all the fields")
-    dispatch(createEmployee(employeeData, setOpen));
-    setEmployeeData(initialEmployeeState)
+
+    for (const item in employeeData) {
+      if (formErrorState.errors[item] === undefined) continue;
+      if (!employeeData[item]) {
+        formStatusRef.current.isInvalid = true;
+        setFormErrorState(
+          produce((draft) => {
+            draft.errors[item] = FIELD_IS_REQUIRED_TEXT;
+          })
+        );
+      }
+      if (!!employeeData[item]) {
+        setFormErrorState(
+          produce((draft) => {
+            draft.errors[item] = null;
+          })
+        );
+      }
+    }
+
+    if (formStatusRef.current.isInvalid === false) {
+      dispatch(createEmployee(employeeData, setOpen));
+      setEmployeeData(initialEmployeeState);
+    }
   };
 
   const handleChange = (field, value) => {
-    setEmployeeData((prevFilters) => ({ ...prevFilters, [field]: value, }));
+    setEmployeeData((prevFilters) => ({ ...prevFilters, [field]: value }));
+    if (formErrorState.errors[field] === undefined) return;
+    if (!value) {
+      setFormErrorState(
+        produce((draft) => {
+          draft.errors[field] = FIELD_IS_REQUIRED_TEXT;
+        })
+      );
+    }
+    if (!!value) {
+      setFormErrorState(
+        produce((draft) => {
+          draft.errors[field] = null;
+        })
+      );
+    }
   };
 
   const handleClose = () => {
     setOpen(false);
-    setEmployeeData(initialEmployeeState)
+    setEmployeeData(initialEmployeeState);
   };
 
   return (
@@ -70,7 +126,8 @@ const CreateUser = ({ open, setOpen, scroll }) => {
         onClose={handleClose}
         fullWidth="sm"
         maxWidth="sm"
-        aria-describedby="alert-dialog-slide-description">
+        aria-describedby="alert-dialog-slide-description"
+      >
         <DialogTitle className="flex items-center justify-between">
           <div className="text-sky-400 font-primary">Add New Employee</div>
           <div className="cursor-pointer" onClick={handleClose}>
@@ -81,7 +138,7 @@ const CreateUser = ({ open, setOpen, scroll }) => {
           <div className="flex flex-col gap-2 p-3 text-gray-500 font-primary">
             <div className="text-xl flex justify-start items-center gap-2 font-normal">
               <PiNotepad size={23} />
-              <span>Employee Detials</span>
+              <span>Employee Details</span>
             </div>
             <Divider />
             <table className="mt-4">
@@ -92,7 +149,16 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     size="small"
                     fullWidth
                     value={employeeData.firstName}
-                    onChange={(e) => handleChange('firstName', e.target.value)}
+                    onChange={(e) => handleChange("firstName", e.target.value)}
+                    error={
+                      formErrorState.errors.firstName &&
+                      formStatusRef.current.isSubmitted
+                    }
+                    helperText={
+                      formStatusRef.current.isSubmitted
+                        ? formErrorState.errors.firstName
+                        : undefined
+                    }
                   />
                 </td>
               </tr>
@@ -103,7 +169,16 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     size="small"
                     fullWidth
                     value={employeeData.lastName}
-                    onChange={(e) => handleChange('lastName', e.target.value)}
+                    onChange={(e) => handleChange("lastName", e.target.value)}
+                    error={
+                      formErrorState.errors.lastName &&
+                      formStatusRef.current.isSubmitted
+                    }
+                    helperText={
+                      formStatusRef.current.isSubmitted
+                        ? formErrorState.errors.lastName
+                        : undefined
+                    }
                   />
                 </td>
               </tr>
@@ -114,7 +189,16 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     size="small"
                     fullWidth
                     value={employeeData.username}
-                    onChange={(e) => handleChange('username', e.target.value)}
+                    onChange={(e) => handleChange("username", e.target.value)}
+                    error={
+                      formErrorState.errors.username &&
+                      formStatusRef.current.isSubmitted
+                    }
+                    helperText={
+                      formStatusRef.current.isSubmitted
+                        ? formErrorState.errors.username
+                        : undefined
+                    }
                   />
                 </td>
               </tr>
@@ -126,7 +210,7 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     fullWidth
                     placeholder="Optional"
                     value={employeeData.email}
-                    onChange={(e) => handleChange('email', e.target.value)}
+                    onChange={(e) => handleChange("email", e.target.value)}
                   />
                 </td>
               </tr>
@@ -139,6 +223,15 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     onChange={(e) => handleChange("password", e.target.value)}
                     size="small"
                     fullWidth
+                    error={
+                      formErrorState.errors.password &&
+                      formStatusRef.current.isSubmitted
+                    }
+                    helperText={
+                      formStatusRef.current.isSubmitted
+                        ? formErrorState.errors.password
+                        : undefined
+                    }
                   />
                 </td>
               </tr>
@@ -151,6 +244,11 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     value={employeeData.phone}
                     onChange={(e) => handleChange("phone", e.target.value)}
                     fullWidth
+                    error={
+                      formErrorState.errors.phone &&
+                      formStatusRef.current.isSubmitted
+                    }
+                    helperText={formErrorState.errors.phone}
                   />
                 </td>
               </tr>
@@ -162,20 +260,21 @@ const CreateUser = ({ open, setOpen, scroll }) => {
             onClick={handleClose}
             variant="contained"
             type="reset"
-            className="bg-[#d7d7d7] px-4 py-2 rounded-lg text-gray-500 mt-4 hover:text-white hover:bg-[#6c757d] border-[2px] border-[#efeeee] hover:border-[#d7d7d7] font-thin transition-all">
+            className="bg-[#d7d7d7] px-4 py-2 rounded-lg text-gray-500 mt-4 hover:text-white hover:bg-[#6c757d] border-[2px] border-[#efeeee] hover:border-[#d7d7d7] font-thin transition-all"
+          >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
             variant="contained"
-            className="bg-primary-red px-4 py-2 rounded-lg text-white mt-4 hover:bg-red-400 font-thin">
-            {isFetching ? 'Submitting...' : 'Submit'}
+            className="bg-primary-red px-4 py-2 rounded-lg text-white mt-4 hover:bg-red-400 font-thin"
+          >
+            {isFetching ? "Submitting..." : "Submit"}
           </button>
         </DialogActions>
       </Dialog>
     </div>
-
   );
 };
 
-export default CreateUser;
+export default CreateEmployee;
