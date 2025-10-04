@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import {
   DashBoard,
@@ -63,21 +63,54 @@ const App = () => {
             <Routes>
               <Route exact path="/auth/register" element={<Register />} />
               <Route exact path="/auth/login" element={<Login />} />
-              <Route exact path="/auth/forgot_password" element={<ForgotPassword />} />
-              <Route exact path="/auth/newpassword" element={<ResetPassword />} />
-              <Route exact path="/auth/forgot_password/enter_code" element={<InputCode />} />
-              <Route exact path="/auth/change_password" element={<Navigate to="/auth/register" />} />
+              <Route
+                exact
+                path="/auth/forgot_password"
+                element={<ForgotPassword />}
+              />
+              <Route
+                exact
+                path="/auth/newpassword"
+                element={<ResetPassword />}
+              />
+              <Route
+                exact
+                path="/auth/forgot_password/enter_code"
+                element={<InputCode />}
+              />
+              <Route
+                exact
+                path="/auth/change_password"
+                element={<Navigate to="/auth/register" />}
+              />
               <Route path="/" element={<Navigate to="/auth/login" />} />
-              <Route path="/:anyotherRoutes" element={<Navigate to="/auth/login" />} />
+              <Route
+                path="/:anyotherRoutes"
+                element={<Navigate to="/auth/login" />}
+              />
             </Routes>
           </div>
         ) : loggedUser.role != "client" ? (
           <div
-            className={`flex h-screen font-primary ${`${pathname.includes("/client/") || pathname.includes("download") ? "hidden" : "visible"}`}`}>
-            <Sidebar showSidebar={showSidebar} setShowSidebar={setShowSidebar} />
+            className={`flex h-screen font-primary ${`${
+              pathname.includes("/client/") || pathname.includes("download")
+                ? "hidden"
+                : "visible"
+            }`}`}
+          >
+            <Sidebar
+              showSidebar={showSidebar}
+              setShowSidebar={setShowSidebar}
+            />
             <div
-              className={`${showSidebar ? "w-full " : "w-full "} flex flex-col overflow-y-scroll `}>
-              <Navbar showSidebar={showSidebar} setShowSidebar={setShowSidebar} />
+              className={`${
+                showSidebar ? "w-full " : "w-full "
+              } flex flex-col overflow-y-scroll `}
+            >
+              <Navbar
+                showSidebar={showSidebar}
+                setShowSidebar={setShowSidebar}
+              />
               <div className="flex p-[1rem] w-full">
                 <Routes>
                   <Route path="/" element={<DashBoard />} />
@@ -86,14 +119,32 @@ const App = () => {
                   <Route path="/auth/login" element={<Navigate to="/" />} />
                   <Route path="/myLeads" element={<Leads />} />
                   <Route path="/leads" exact element={<Leads />} />
-                  <Route path="/leads/call-reminders" element={<AllFollowUps />} />
-                  <Route path="/leads/ledger" element={<Navigate to="/leads" />} />
+                  <Route
+                    path="/leads/call-reminders"
+                    element={<AllFollowUps />}
+                  />
+                  <Route
+                    path="/leads/ledger"
+                    element={<Navigate to="/leads" />}
+                  />
                   <Route path="/leads/ledger/:leadId" element={<Ledger />} />
                   <Route path="/leads/:leadId" element={<Lead />} />
-                  <Route path="/leads/followUps" element={<Navigate to="/leads" />} />
-                  <Route path="/leads/followUps/:leadId" element={<FollowUps />} />
-                  <Route path="/leads/refund" element={<Navigate to="/leads" />} />
-                  <Route path="/leads/refund/:leadId" element={<LeadRefunds />} />
+                  <Route
+                    path="/leads/followUps"
+                    element={<Navigate to="/leads" />}
+                  />
+                  <Route
+                    path="/leads/followUps/:leadId"
+                    element={<FollowUps />}
+                  />
+                  <Route
+                    path="/leads/refund"
+                    element={<Navigate to="/leads" />}
+                  />
+                  <Route
+                    path="/leads/refund/:leadId"
+                    element={<LeadRefunds />}
+                  />
                   <Route path="/tasks" element={<Tasks />} />
                   <Route path="/employees" element={<Employees />} />
                   <Route path="/inventories" element={<Inventories />} />
@@ -109,7 +160,10 @@ const App = () => {
                   <Route path="/sales" element={<Sales />} />
                   <Route path="/sales/create" element={<CreateSale />} />
                   <Route path="/transcript" element={<Transcript />} />
-                  <Route path="/voucher" element={<Vouchers showSidebar={showSidebar} />} />
+                  <Route
+                    path="/voucher"
+                    element={<Vouchers showSidebar={showSidebar} />}
+                  />
                   <Route path="/notifications" element={<Notifications />} />
                   <Route path="/client" element={<Home />} />
                 </Routes>
