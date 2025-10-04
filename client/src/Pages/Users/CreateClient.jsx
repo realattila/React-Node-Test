@@ -41,7 +41,7 @@ const CreateClient = ({ open, setOpen, scroll }) => {
   };
 
   //////////////////////////////////////// STATES /////////////////////////////////////
-  const [ClientData, setClientData] = useState(initialClientState);
+  const [clientData, setClientData] = useState(initialClientState);
 
   const [formErrorState, setFormErrorState] = useState({
     errors: {
@@ -53,31 +53,34 @@ const CreateClient = ({ open, setOpen, scroll }) => {
     },
   });
 
-  const formStatusRef = useRef({
+  const [formStatusState, setFormStatusState] = useState({
     isSubmitted: false,
-    isInvalid: false,
+    isTouche: false,
   });
-
   //////////////////////////////////////// USE EFFECTS /////////////////////////////////////
 
   //////////////////////////////////////// FUNCTIONS /////////////////////////////////////
   const handleSubmit = (e) => {
-    formStatusRef.current.isInvalid = false;
-    formStatusRef.current.isSubmitted = true;
+    let isInvalid = false;
+
+    setFormStatusState({
+      isSubmitted: true,
+    });
 
     e.preventDefault();
 
-    for (const item in ClientData) {
+    for (const item in clientData) {
       if (formErrorState.errors[item] === undefined) continue;
-      if (!ClientData[item]) {
-        formStatusRef.current.isInvalid = true;
+      if (!clientData[item]) {
+        isInvalid = true;
+
         setFormErrorState(
           produce((draft) => {
             draft.errors[item] = FIELD_IS_REQUIRED_TEXT;
           })
         );
       }
-      if (!!ClientData[item]) {
+      if (!!clientData[item]) {
         setFormErrorState(
           produce((draft) => {
             draft.errors[item] = null;
@@ -86,14 +89,13 @@ const CreateClient = ({ open, setOpen, scroll }) => {
       }
     }
 
-    if (formStatusRef.current.isInvalid === false) {
-      dispatch(createClient(ClientData, setOpen));
+    if (isInvalid === false) {
+      dispatch(createClient(clientData, setOpen));
       setClientData(initialClientState);
     }
   };
 
   const handleChange = (field, value) => {
-    setClientData((prevFilters) => ({ ...prevFilters, [field]: value }));
     if (formErrorState.errors[field] === undefined) return;
     if (!value) {
       setFormErrorState(
@@ -109,6 +111,9 @@ const CreateClient = ({ open, setOpen, scroll }) => {
         })
       );
     }
+    setFormStatusState((pre) => ({ ...pre, isTouched: true }));
+
+    setClientData((prevFilters) => ({ ...prevFilters, [field]: value }));
   };
 
   const handleClose = () => {
@@ -148,14 +153,14 @@ const CreateClient = ({ open, setOpen, scroll }) => {
                   <TextField
                     size="small"
                     fullWidth
-                    value={ClientData.firstName}
+                    value={clientData.firstName}
                     onChange={(e) => handleChange("firstName", e.target.value)}
                     error={
                       formErrorState.errors.firstName &&
-                      formStatusRef.current.isSubmitted
+                      formStatusState.isSubmitted
                     }
                     helperText={
-                      formStatusRef.current.isSubmitted
+                      formStatusState.isSubmitted
                         ? formErrorState.errors.firstName
                         : undefined
                     }
@@ -168,14 +173,14 @@ const CreateClient = ({ open, setOpen, scroll }) => {
                   <TextField
                     size="small"
                     fullWidth
-                    value={ClientData.lastName}
+                    value={clientData.lastName}
                     onChange={(e) => handleChange("lastName", e.target.value)}
                     error={
                       formErrorState.errors.lastName &&
-                      formStatusRef.current.isSubmitted
+                      formStatusState.isSubmitted
                     }
                     helperText={
-                      formStatusRef.current.isSubmitted
+                      formStatusState.isSubmitted
                         ? formErrorState.errors.lastName
                         : undefined
                     }
@@ -188,14 +193,14 @@ const CreateClient = ({ open, setOpen, scroll }) => {
                   <TextField
                     size="small"
                     fullWidth
-                    value={ClientData.username}
+                    value={clientData.username}
                     onChange={(e) => handleChange("username", e.target.value)}
                     error={
                       formErrorState.errors.username &&
-                      formStatusRef.current.isSubmitted
+                      formStatusState.isSubmitted
                     }
                     helperText={
-                      formStatusRef.current.isSubmitted
+                      formStatusState.isSubmitted
                         ? formErrorState.errors.username
                         : undefined
                     }
@@ -209,7 +214,7 @@ const CreateClient = ({ open, setOpen, scroll }) => {
                     size="small"
                     fullWidth
                     placeholder="Optional"
-                    value={ClientData.email}
+                    value={clientData.email}
                     onChange={(e) => handleChange("email", e.target.value)}
                   />
                 </td>
@@ -219,16 +224,16 @@ const CreateClient = ({ open, setOpen, scroll }) => {
                 <td className="pb-4">
                   <TextField
                     type="password"
-                    value={ClientData.password}
+                    value={clientData.password}
                     onChange={(e) => handleChange("password", e.target.value)}
                     size="small"
                     fullWidth
                     error={
                       formErrorState.errors.password &&
-                      formStatusRef.current.isSubmitted
+                      formStatusState.isSubmitted
                     }
                     helperText={
-                      formStatusRef.current.isSubmitted
+                      formStatusState.isSubmitted
                         ? formErrorState.errors.password
                         : undefined
                     }
@@ -241,12 +246,11 @@ const CreateClient = ({ open, setOpen, scroll }) => {
                   <TextField
                     type="number"
                     size="small"
-                    value={ClientData.phone}
+                    value={clientData.phone}
                     onChange={(e) => handleChange("phone", e.target.value)}
                     fullWidth
                     error={
-                      formErrorState.errors.phone &&
-                      formStatusRef.current.isSubmitted
+                      formErrorState.errors.phone && formStatusState.isSubmitted
                     }
                     helperText={formErrorState.errors.phone}
                   />
@@ -265,9 +269,10 @@ const CreateClient = ({ open, setOpen, scroll }) => {
             Cancel
           </button>
           <button
+            disabled={!formStatusState.isTouche}
             onClick={handleSubmit}
             variant="contained"
-            className="bg-primary-red px-4 py-2 rounded-lg text-white mt-4 hover:bg-red-400 font-thin"
+            className={`bg-primary-red px-4 py-2 rounded-lg text-white mt-4 hover:bg-red-400 font-thin`}
           >
             {isFetching ? "Submitting..." : "Submit"}
           </button>

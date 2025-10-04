@@ -1,5 +1,12 @@
 import { Close } from "@mui/icons-material";
-import { Autocomplete, IconButton, MenuItem, Modal, Select, TextField } from "@mui/material";
+import {
+  Autocomplete,
+  IconButton,
+  MenuItem,
+  Modal,
+  Select,
+  TextField,
+} from "@mui/material";
 import { useEffect, useState } from "react";
 import React from "react";
 import { updateUser } from "../../redux/action/user";
@@ -14,7 +21,14 @@ import {
   PiRuler,
   PiXLight,
 } from "react-icons/pi";
-import { Divider, Dialog, DialogContent, DialogTitle, Slide, DialogActions } from "@mui/material";
+import {
+  Divider,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  Slide,
+  DialogActions,
+} from "@mui/material";
 import { pakistanCities } from "../../constant";
 import { CFormSelect } from "@coreui/react";
 
@@ -25,7 +39,9 @@ const Transition = React.forwardRef(function Transition(props, ref) {
 const EditModal = ({ open, setOpen }) => {
   /////////////////////////////////////// VARIABLES ///////////////////////////////////////
   const dispatch = useDispatch();
-  const { currentEmployee, isFetching, error } = useSelector((state) => state.user);
+  const { currentEmployee, isFetching, error } = useSelector(
+    (state) => state.user
+  );
   const initialEmployeeState = {
     firstName: "",
     lastName: "",
@@ -66,7 +82,8 @@ const EditModal = ({ open, setOpen }) => {
       onClose={handleClose}
       fullWidth="sm"
       maxWidth="sm"
-      aria-describedby="alert-dialog-slide-description">
+      aria-describedby="alert-dialog-slide-description"
+    >
       <DialogTitle className="flex items-center justify-between">
         <div className="text-sky-400 font-primary">Edit Employee</div>
         <div className="cursor-pointer" onClick={handleClose}>
@@ -77,7 +94,7 @@ const EditModal = ({ open, setOpen }) => {
         <div className="flex flex-col gap-2 p-3 text-gray-500 font-primary">
           <div className="text-xl flex justify-start items-center gap-2 font-normal">
             <PiNotepad size={23} />
-            <span>Employee Detials</span>
+            <span>Employee Details</span>
           </div>
           <Divider />
           <table className="mt-4">
@@ -88,7 +105,9 @@ const EditModal = ({ open, setOpen }) => {
                   size="small"
                   fullWidth
                   value={employeeData?.firstName}
-                  onChange={(e) => handleInputChange("firstName", e.target.value)}
+                  onChange={(e) =>
+                    handleInputChange("firstName", e.target.value)
+                  }
                 />
               </td>
             </tr>
@@ -99,22 +118,24 @@ const EditModal = ({ open, setOpen }) => {
                   size="small"
                   fullWidth
                   value={employeeData?.lastName}
-                  onChange={(e) => handleInputChange("lastName", e.target.value)}
+                  onChange={(e) =>
+                    handleInputChange("lastName", e.target.value)
+                  }
                 />
               </td>
             </tr>
             <tr>
-                <td className="pb-4 text-lg">Email </td>
-                <td className="pb-4">
-                  <TextField
-                    size="small"
-                    fullWidth
-                    placeholder="Optional"
-                    value={employeeData?.email}
-                    onChange={(e) => handleChange('email', e.target.value)}
-                  />
-                </td>
-              </tr>
+              <td className="pb-4 text-lg">Email </td>
+              <td className="pb-4">
+                <TextField
+                  size="small"
+                  fullWidth
+                  placeholder="Optional"
+                  value={employeeData?.email}
+                  onChange={(e) => handleInputChange("email", e.target.value)}
+                />
+              </td>
+            </tr>
             <tr>
               <td className="pb-4 text-lg">User Name </td>
               <td className="pb-4">
@@ -122,7 +143,9 @@ const EditModal = ({ open, setOpen }) => {
                   size="small"
                   fullWidth
                   value={employeeData?.username}
-                  onChange={(e) => handleInputChange("username", e.target.value)}
+                  onChange={(e) =>
+                    handleInputChange("username", e.target.value)
+                  }
                 />
               </td>
             </tr>
@@ -146,13 +169,15 @@ const EditModal = ({ open, setOpen }) => {
           onClick={handleClose}
           variant="contained"
           type="reset"
-          className="bg-[#d7d7d7] px-4 py-2 rounded-lg text-gray-500 mt-4 hover:text-white hover:bg-[#6c757d] border-[2px] border-[#efeeee] hover:border-[#d7d7d7] font-thin transition-all">
+          className="bg-[#d7d7d7] px-4 py-2 rounded-lg text-gray-500 mt-4 hover:text-white hover:bg-[#6c757d] border-[2px] border-[#efeeee] hover:border-[#d7d7d7] font-thin transition-all"
+        >
           Cancel
         </button>
         <button
           onClick={handleSubmit}
           variant="contained"
-          className="bg-primary-red px-4 py-2 rounded-lg text-white mt-4 hover:bg-red-400 font-thin">
+          className="bg-primary-red px-4 py-2 rounded-lg text-white mt-4 hover:bg-red-400 font-thin"
+        >
           {isFetching ? "Submitting..." : "Submit"}
         </button>
       </DialogActions>
